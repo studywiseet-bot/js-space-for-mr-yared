@@ -1,0 +1,36 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #101418;
+  color: #e6e6e6;
+}
+
+header {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid #24303a;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+main {
+  padding: 2rem;
+}
+
+.output pre {
+  background: #0b0e11;
+  border: 1px solid #24303a;
+  border-radius: 8px;
+  padding: 1rem;
+  min-height: 200px;
+  overflow: auto;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.95rem;
+  white-space: pre-wrap;
+}
