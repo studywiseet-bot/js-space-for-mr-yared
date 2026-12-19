@@ -21,16 +21,52 @@ h1 {
 
 main {
   padding: 2rem;
+  max-width: 640px;
 }
 
-.output pre {
+/* --- summary table ------------------------------------------------ */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.5rem;
   background: #0b0e11;
   border: 1px solid #24303a;
   border-radius: 8px;
-  padding: 1rem;
-  min-height: 200px;
-  overflow: auto;
-  font-family: Consolas, "Courier New", monospace;
-  font-size: 0.95rem;
-  white-space: pre-wrap;
+  overflow: hidden;
+}
+
+th,
+td {
+  padding: 0.6rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #1b232b;
+}
+
+th {
+  background: #151b21;
+  color: #9fb3c8;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.total-row td {
+  font-weight: bold;
+  color: #ffd479;
+  background: #131920;
+}
+
+/* --- result / message --------------------------------------------- */
+
+#result p {
+  font-size: 1.05rem;
+}
+
+.congrats {
+  padding: 0.8rem 1rem;
+  border-left: 4px solid #2f9e6f;
+  background: #122019;
+  border-radius: 0 8px 8px 0;
+  color: #bfe8d4;
 }

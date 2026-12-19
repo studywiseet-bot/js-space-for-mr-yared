@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JavaScript Space</title>
+  <title>JavaScript Space — Student Scores</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <header>
-    <h1>JavaScript Space</h1>
+    <h1>Student Score Summary</h1>
   </header>
 
   <main>
-    <section class="output">
-      <h2>Output</h2>
-      <pre id="output"></pre>
-    </section>
+    <!-- the summary table gets built here by js/app.js -->
+    <section id="summary"></section>
+
+    <!-- average, remark, and congratulation message appear here -->
+    <section id="result"></section>
   </main>
 
   <script src="js/app.js"></script>
