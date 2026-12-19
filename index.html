@@ -12,10 +12,17 @@
   </header>
 
   <main>
-    <!-- the summary table gets built here by js/app.js -->
-    <section id="summary"></section>
+    <form id="course-form">
+      <label for="course-name">Course</label>
+      <input id="course-name" name="course" type="text" required />
 
-    <!-- average, remark, and congratulation message appear here -->
+      <label for="course-score">Score (0-100)</label>
+      <input id="course-score" name="score" type="number" min="0" max="100" step="any" required />
+
+      <button type="submit">Add course</button>
+    </form>
+
+    <section id="summary"></section>
     <section id="result"></section>
   </main>
 

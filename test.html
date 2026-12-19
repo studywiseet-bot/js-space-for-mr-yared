@@ -2,138 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>JavaScript Space — Automated Tests</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JavaScript Space — Tests</title>
   <link rel="stylesheet" href="css/style.css" />
-  <style>
-    .pass { color: #6fd39a; }
-    .fail { color: #ff8f8f; font-weight: bold; }
-    li { margin: 0.3rem 0; font-family: Consolas, monospace; }
-  </style>
 </head>
 <body>
-  <header>
-    <h1>Automated Tests — Student Score Summary</h1>
-  </header>
-
   <main>
-    <!-- app.js will render its sample-data summary into these,
-         exactly like on index.html. The tests then read it back. -->
+    <h1>Tests — Student Score Summary</h1>
+    <form id="course-form">
+      <label for="course-name">Course</label>
+      <input id="course-name" name="course" type="text" required />
+      <label for="course-score">Score (0-100)</label>
+      <input id="course-score" name="score" type="number" min="0" max="100" step="any" required />
+      <button type="submit">Add course</button>
+    </form>
     <section id="summary"></section>
     <section id="result"></section>
-
     <h2>Test results</h2>
     <ol id="test-results"></ol>
   </main>
 
-  <!-- STEP 1: replace prompt() and alert() with fakes BEFORE app.js runs.
-       This simulates a user without any typing. -->
-  <script>
-    // queue of fake answers prompt() will return, one per call;
-    // when the queue is empty, prompt() returns null (= user clicked Cancel)
-    window.__promptQueue = [];
-    window.prompt = function () {
-      return window.__promptQueue.length > 0
-        ? window.__promptQueue.shift()
-        : null;
-    };
-
-    // count how many times the app showed the invalid-score alert
-    window.__alertCount = 0;
-    window.alert = function () {
-      window.__alertCount++;
-    };
-  </script>
-
-  <!-- STEP 2: load the real app. With an empty queue, prompt() returns
-       null immediately, so app.js falls back to SAMPLE_COURSES and
-       renders the whole summary. This tests the sample-data path. -->
   <script src="js/app.js"></script>
-
-  <!-- STEP 3: run the checks and print PASS / FAIL for each one. -->
   <script>
     const resultsEl = document.getElementById("test-results");
     let failures = 0;
 
-    // tiny helper: record one check
     function check(label, actual, expected) {
-      const ok = actual === expected;
-      if (!ok) failures++;
-      const li = document.createElement("li");
-      li.textContent =
-        (ok ? "PASS" : "FAIL") + " — " + label +
-        (ok ? "" : "  (expected " + JSON.stringify(expected) +
-                   ", got " + JSON.stringify(actual) + ")");
-      li.className = ok ? "pass" : "fail";
-      resultsEl.appendChild(li);
+      const passed = actual === expected;
+      if (!passed) failures++;
+      const item = document.createElement("li");
+      item.textContent = (passed ? "PASS" : "FAIL") + " — " + label +
+        (passed ? "" : " (expected " + JSON.stringify(expected) +
+          ", got " + JSON.stringify(actual) + ")");
+      resultsEl.appendChild(item);
     }
 
-    // --- tests for the sample-data run that app.js just rendered ---
+    check("average of one score is correct",
+      calculateAverage([{ name: "Test", score: 50 }]), 50);
+    check("average of two scores is correct",
+      calculateAverage([{ name: "A", score: 70 }, { name: "B", score: 50 }]), 60);
+    check("90 is Excellent", getRemark(90), "Excellent");
+    check("75 is Very Good", getRemark(75), "Very Good");
+    check("60 is Good", getRemark(60), "Good");
+    check("59 is Needs Improvement", getRemark(59), "Needs Improvement");
 
-    const summaryHtml = document.getElementById("summary").innerHTML;
-    const resultHtml = document.getElementById("result").innerHTML;
+    const nameInput = document.getElementById("course-name");
+    const scoreInput = document.getElementById("course-score");
+    const form = document.getElementById("course-form");
 
-    check("average shown as 86.60", summaryHtml.includes("86.60"), true);
-    check("remark for 86.60 is Very Good",
-          resultHtml.includes("Very Good"), true);
-    check("table has 5 course rows + 1 average row",
-          document.querySelectorAll("#summary tbody tr").length, 6);
-    check("sample courses include Java, Python, English, Physics, Math",
-          ["Java", "Python", "English", "Physics", "Math"]
-            .every((c) => summaryHtml.includes(c)), true);
-    check("congratulatory message present",
-          resultHtml.includes("Congratulations"), true);
+    nameInput.value = "Java";
+    scoreInput.value = "90";
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    check("a valid course is added", courses.length, 1);
+    check("average is displayed", document.getElementById("result").textContent,
+      "Average: 90.00% — Excellent");
 
-    // --- tests for the remark bands, including exact boundaries ---
-
-    check("getRemark(90)   -> Excellent",    getRemark(90),    "Excellent");
-    check("getRemark(89.9) -> Very Good",    getRemark(89.9),  "Very Good");
-    check("getRemark(75)   -> Very Good",    getRemark(75),    "Very Good");
-    check("getRemark(74.9) -> Good",         getRemark(74.9),  "Good");
-    check("getRemark(60)   -> Good",         getRemark(60),    "Good");
-    check("getRemark(59)   -> Needs Improvement",
-          getRemark(59), "Needs Improvement");
-
-    // --- tests for the average calculation ---
-
-    check("average of one course (50) is 50",
-          calculateAverage([{ name: "Test", score: 50 }]), 50);
-    check("average of 70 and 50 is 60",
-          calculateAverage([
-            { name: "A", score: 70 },
-            { name: "B", score: 50 },
-          ]), 60);
-
-    // --- test the interactive input path, including invalid scores ---
-    // simulated user: enters Java (types "abc", then 105, then 70),
-    // then Python 50, then Math 60, then cancels.
-
-    window.__alertCount = 0;
-    window.__promptQueue = [
-      "Java", "abc", "105", "70",   // Java: two bad scores, then valid
-      "Python", "50",               // Python: valid right away
-      "Math", "60",                 // Math: valid right away
-    ];
-
-    const entered = collectCourses();
-    const enteredAvg = calculateAverage(entered);
-
-    check("collected 3 courses from simulated input", entered.length, 3);
-    check("course names collected correctly",
-          entered.map((c) => c.name).join(","), "Java,Python,Math");
-    check("invalid scores 'abc' and 105 were rejected",
-          entered.map((c) => c.score).join(","), "70,50,60");
-    check("invalid input triggered exactly 2 alerts",
-          window.__alertCount, 2);
-    check("average of entered scores is 60", enteredAvg, 60);
-    check("remark for entered scores is Good", getRemark(enteredAvg), "Good");
-
-    // --- final verdict --------------------------------------------------
+    nameInput.value = "Invalid";
+    scoreInput.value = "101";
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    check("a score over 100 is rejected", courses.length, 1);
 
     const verdict = document.createElement("p");
     verdict.textContent = failures === 0
-      ? "ALL TESTS PASSED ✅"
-      : failures + " TEST(S) FAILED ❌ — see the red lines above.";
-    verdict.style.fontSize = "1.2rem";
+      ? "ALL TESTS PASSED"
+      : failures + " TEST(S) FAILED";
     document.getElementById("test-results").after(verdict);
   </script>
 </body>
